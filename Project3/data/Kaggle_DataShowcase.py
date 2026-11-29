@@ -21,7 +21,7 @@ def kaggle_summary(panel, benchmark="SPY"):
     valid = panel.dropna(how="all")
     per_inst = valid.notna().sum()
     log_ret = np.log(valid / valid.shift(1))
-    ann_ret = 252 * log_ret.mean()
+    ann_ret = np.expm1(252 * log_ret.mean())
     ann_vol = np.sqrt(252) * log_ret.std()
     abs_ret = log_ret.abs()
 
