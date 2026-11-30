@@ -1,6 +1,6 @@
 """Kaggle S&P 500 + SPY — baseline diagnostics.
 Produces: Project3/plots/s3_kaggle_{summary,coverage_over_time,
-coverage_dist,extreme_returns,outliers,benchmark_vs_ew}.svg
+coverage_dist,extreme_returns,outliers,benchmark_vs_ew}.png
 """
 from pathlib import Path
 import numpy as np
@@ -67,7 +67,7 @@ def render_table(df, path, title):
                  colLabels=df.columns.tolist(),
                  loc="center", cellLoc="center")
     t.auto_set_font_size(False); t.set_fontsize(9); t.scale(1, 1.55)
-    fig.savefig(path, format="svg", bbox_inches="tight")
+    fig.savefig(path, format="png", bbox_inches="tight")
     plt.close(fig)
 
 
@@ -86,7 +86,7 @@ def coverage_over_time(panel, path):
     ax.set_xlabel("year")
     ax.set_title("Kaggle — active instrument count by year")
     ax.legend(frameon=False); ax.grid(alpha=0.25)
-    fig.savefig(path, format="svg", bbox_inches="tight")
+    fig.savefig(path, format="png", bbox_inches="tight")
     plt.close(fig)
 
 
@@ -102,7 +102,7 @@ def coverage_distribution(panel, path):
     ax.set_title(f"Kaggle — coverage distribution "
                  f"({len(per_inst)} instruments)")
     ax.legend(frameon=False); ax.grid(alpha=0.25)
-    fig.savefig(path, format="svg", bbox_inches="tight")
+    fig.savefig(path, format="png", bbox_inches="tight")
     plt.close(fig)
 
 
@@ -138,7 +138,7 @@ def extreme_returns_scatter(panel, path, threshold=0.5):
                     (date, val), fontsize=7,
                     xytext=(6, 0), textcoords="offset points",
                     color="#333")
-    fig.savefig(path, format="svg", bbox_inches="tight")
+    fig.savefig(path, format="png", bbox_inches="tight")
     plt.close(fig)
 
 
@@ -161,7 +161,7 @@ def outlier_instruments(panel, path, top_n=10, threshold=0.5):
     })
 
     render_table(table,
-                 FIG / "s3_kaggle_outliers.svg",
+                 FIG / "s3_kaggle_outliers.png",
                  f"Kaggle — top {top_n} instruments by |worst-day return|")
     return table
 
@@ -198,7 +198,7 @@ def benchmark_vs_ew(panel, benchmark, path):
 
     fig.suptitle("Benchmark vs equal-weight constituents", y=1.02)
     fig.tight_layout()
-    fig.savefig(path, format="svg", bbox_inches="tight")
+    fig.savefig(path, format="png", bbox_inches="tight")
     plt.close(fig)
     return rho
 
@@ -209,14 +209,14 @@ if __name__ == "__main__":
     s = kaggle_summary(panel)
     print(s); print()
 
-    render_table(s, FIG / "s3_kaggle_summary.svg",
+    render_table(s, FIG / "s3_kaggle_summary.png",
                  "Kaggle S&P 500 + SPY — summary")
 
-    coverage_over_time(panel,   FIG / "s3_kaggle_coverage_time.svg")
-    coverage_distribution(panel, FIG / "s3_kaggle_coverage_dist.svg")
-    extreme_returns_scatter(panel, FIG / "s3_kaggle_extreme.svg")
+    coverage_over_time(panel,   FIG / "s3_kaggle_coverage_time.png")
+    coverage_distribution(panel, FIG / "s3_kaggle_coverage_dist.png")
+    extreme_returns_scatter(panel, FIG / "s3_kaggle_extreme.png")
     outliers = outlier_instruments(panel, FIG)
     print(); print(outliers)
     rho = benchmark_vs_ew(panel, "SPY",
-                          FIG / "s3_kaggle_benchmark.svg")
+                          FIG / "s3_kaggle_benchmark.png")
     print(f"\nSPY vs equal-weight monthly correlation: {rho:.3f}")
