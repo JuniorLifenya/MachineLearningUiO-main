@@ -9,12 +9,6 @@ project_root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(project_root))
 from oslo_Dataprices_download import load_oslo_prices, audit_price_panel
 
-try:
-    from statsmodels.stats.diagnostic import acorr_ljungbox
-    HAS_STATSMODELS = True
-except ImportError:
-    HAS_STATSMODELS = False
-
 FIG = Path("Project3/plots"); FIG.mkdir(parents=True, exist_ok=True)
 plt.rcParams.update({"figure.dpi": 110, "savefig.dpi": 300,
                      "font.size": 10, "axes.titlesize": 11})
@@ -125,37 +119,37 @@ def oslo_dependence(prices):
 # --- figures ---------------------------------------------------------------
 
 def render_table(df, path, title):
-    fig, ax = plt.subplots(figsize=(12, 0.5 + 0.40 * len(df)))
+    fig, ax = plt.subplots(figsize=(12, 1.5 + 0.40 * len(df)))
     ax.axis("off")
     ax.set_title(title, fontsize=12, pad=14, weight="bold")
     fmt = df.map(lambda v: f"{v:.2f}" if isinstance(v, float) else v)
     t = ax.table(cellText=fmt.values, rowLabels=df.index,
                  colLabels=df.columns.tolist(), loc="center", cellLoc="center")
     t.auto_set_font_size(False); t.set_fontsize(9); t.scale(1, 1.55)
-    fig.savefig(path, format="png", bbox_inches="tight"); plt.close(fig)
+    fig.savefig(path, format="png", bbox_inches="tight"); plt.show()
 
 
 def oslo_normalized_prices(prices, path):
     """Base-100 chart so all 5 stocks start at 100 — cumulative performance."""
     normed = 100 * prices / prices.iloc[0]
-    fig, ax = plt.subplots(figsize=(11, 4))
+    fig, ax = plt.subplots(figsize=(11, 5))
     for i, col in enumerate(normed.columns):
         ax.plot(normed.index, normed[col], lw=0.9, color=OKABE[i], label=col)
     ax.set_ylabel("cumulative price (base 100)")
     ax.set_title("Oslo equities: cumulative performance")
     ax.legend(ncol=5, fontsize=8, frameon=False); ax.grid(alpha=0.25)
-    fig.savefig(path, format="png", bbox_inches="tight"); plt.close(fig)
+    fig.savefig(path, format="png", bbox_inches="tight");  plt.show()
 
 
 def oslo_returns(prices, path):
     r = log_returns(prices)
-    fig, ax = plt.subplots(figsize=(11, 4))
+    fig, ax = plt.subplots(figsize=(11, 5))
     for i, col in enumerate(r.columns):
         ax.plot(r.index, r[col], lw=0.5, color=OKABE[i], label=col, alpha=0.85)
     ax.set_ylabel("daily log return")
     ax.set_title("Oslo equities: daily log returns")
     ax.legend(ncol=5, fontsize=8, frameon=False); ax.grid(alpha=0.2)
-    fig.savefig(path, format="png", bbox_inches="tight"); plt.close(fig)
+    fig.savefig(path, format="png", bbox_inches="tight");  plt.show()
 
 
 def oslo_rolling_vol(prices, path, windows=(5, 20)):
@@ -169,7 +163,7 @@ def oslo_rolling_vol(prices, path, windows=(5, 20)):
         ax.set_title(f"{w}-session realized volatility (non-annualized)")
         ax.legend(ncol=5, fontsize=8, frameon=False); ax.grid(alpha=0.25)
     fig.tight_layout()
-    fig.savefig(path, format="png", bbox_inches="tight"); plt.close(fig)
+    fig.savefig(path, format="png", bbox_inches="tight"); plt.show()
 
 
 def oslo_correlation(prices, path):
@@ -184,7 +178,7 @@ def oslo_correlation(prices, path):
                     color="white" if abs(corr.values[i,j]) > 0.6 else "black", fontsize=9)
     ax.set_title("Oslo: daily log-return correlation")
     fig.colorbar(im, ax=ax, label="Pearson r", shrink=0.85)
-    fig.savefig(path, format="png", bbox_inches="tight"); plt.close(fig)
+    fig.savefig(path, format="png", bbox_inches="tight"); plt.show()
 
 
 # --- main ------------------------------------------------------------------
