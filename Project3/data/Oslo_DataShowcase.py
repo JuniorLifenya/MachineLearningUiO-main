@@ -96,7 +96,7 @@ def ljung_box_pvalues(x, lags=(5, 20)):
     for m in lags:
         Q = n * (n + 2) * np.sum(acf[:m] ** 2 / (n - np.arange(1, m + 1)))
         p = gammaincc(m / 2.0, Q / 2.0)   # chi2.sf(Q, df=m)
-        out[f"LB{m}_r2_p"] = f"{p:.2e}"
+        out[f"LB{m}_squared_returns_p"] = f"{p:.2e}"
     return out
 
 
