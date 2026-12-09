@@ -23,7 +23,7 @@ def kaggle_summary(panel, benchmark="SPY"):
     log_ret = np.log(valid / valid.shift(1))
     ann_ret = np.expm1(252 * log_ret.mean())
     ann_vol = np.sqrt(252) * log_ret.std()
-    abs_ret = log_ret.abs()
+    abs_log_ret = log_ret.abs()
 
     rows = [
         ("instruments (incl. benchmark)", len(panel.columns)),
@@ -52,8 +52,8 @@ def kaggle_summary(panel, benchmark="SPY"):
          f"{100*log_ret.min().min():.2f}"),
         ("best single-day log ret %",
          f"{100*log_ret.max().max():.2f}"),
-        ("|log ret| > 50% events",        int((abs_ret > 0.50).sum().sum())),
-        ("|log ret| > 100% events",       int((abs_ret > 1.00).sum().sum())),
+        ("|log ret| > 50% events",        int((abs_log_ret > 0.50).sum().sum())),
+        ("|log ret| > 100% events",       int((abs_log_ret > 1.00).sum().sum())),
     ]
     return pd.DataFrame(rows, columns=["metric", "value"]).set_index("metric")
 
@@ -127,7 +127,7 @@ def extreme_returns_scatter(panel, path, threshold=0.5):
     ax.set_ylim(-1.3, 1.3)
     ax.set_ylabel("daily log return")
     ax.set_xlabel("date")
-    ax.set_title(f"Kaggle — |log return| > {threshold:.0%} events")
+    ax.set_title(f"Kaggle — |log return| > {threshold:.2f} events")
     ax.legend(frameon=False, loc="upper left")
     ax.grid(alpha=0.2)
 
@@ -169,16 +169,16 @@ def outlier_instruments(panel, path, top_n=10, threshold=0.5):
 def benchmark_vs_ew(panel, benchmark, path):
     """Monthly aggregation — daily returns are too noisy for this plot."""
     log_ret = np.log(panel / panel.shift(1))
-    eq_w = log_ret.drop(columns=[benchmark]).mean(axis=1).dropna()
+    cross_sect_mean_ret = log_ret.drop(columns=[benchmark]).mean(axis=1).dropna()
     bench = log_ret[benchmark].dropna()
 
-    eq_m = eq_w.resample("ME").apply(lambda x: x.sum())
+    eq_m = cross_sect_mean_ret.resample("ME").apply(lambda x: x.sum())
     bench_m = bench.resample("ME").apply(lambda x: x.sum())
 
     fig, axes = plt.subplots(1, 2, figsize=(13, 4))
 
-    axes[0].plot(eq_w.index, eq_w.values, lw=0.4,
-                 color="#56B4E9", label="equal-weight", alpha=0.7)
+    axes[0].plot(cross_sect_mean_ret.index, cross_sect_mean_ret.values, lw=0.4,
+                 color="#56B4E9", label="cross_sect_mean_log_retrun-weight", alpha=0.7)
     axes[0].plot(bench.index, bench.values, lw=0.4,
                  color="#D55E00", label=benchmark, alpha=0.7)
     axes[0].set_ylabel("daily log return")
@@ -187,7 +187,7 @@ def benchmark_vs_ew(panel, benchmark, path):
     axes[0].grid(alpha=0.2)
 
     axes[1].plot(eq_m.index, eq_m.values, "o-", ms=2,
-                 color="#56B4E9", label="equal-weight")
+                 color="#56B4E9", label="cross_sect_mean_log_retrun-weight")
     axes[1].plot(bench_m.index, bench_m.values, "s-", ms=2,
                  color="#D55E00", label=benchmark)
     rho = eq_m.corr(bench_m)
@@ -196,7 +196,7 @@ def benchmark_vs_ew(panel, benchmark, path):
     axes[1].legend(frameon=False, fontsize=8)
     axes[1].grid(alpha=0.2)
 
-    fig.suptitle("Benchmark vs equal-weight constituents", y=1.02)
+    fig.suptitle("Benchmark vs cross_sect_mean_log_retrun-weight constituents", y=1.02)
     fig.tight_layout()
     fig.savefig(path, format="png", bbox_inches="tight")
     plt.close(fig)
@@ -219,4 +219,4 @@ if __name__ == "__main__":
     print(); print(outliers)
     rho = benchmark_vs_ew(panel, "SPY",
                           FIG / "s3_kaggle_benchmark.png")
-    print(f"\nSPY vs equal-weight monthly correlation: {rho:.3f}")
+    print(f"\nSPY vs cross_sect_mean_log_retrun-weight monthly correlation: {rho:.3f}")

@@ -9,9 +9,6 @@ project_root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(project_root))
 from oslo_Dataprices_download import load_oslo_prices, audit_price_panel
 
-FIG = Path("Project3/plots"); FIG.mkdir(parents=True, exist_ok=True)
-plt.rcParams.update({"figure.dpi": 110, "savefig.dpi": 300,
-                     "font.size": 10, "axes.titlesize": 11})
 
 OKABE = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#F0E442"]
 
@@ -52,8 +49,8 @@ def oslo_summary(prices):
         ("median ann vol %",             100 * ann_vol.median()),
         ("median RV5 (raw)",             rv5.median().median()),
         ("median RV5 (annualized %)",    100 * np.sqrt(252 / 5) * rv5.median().median()),
-        ("worst single-day log ret %",   100 * r.min().min()),
-        ("best single-day log ret %",    100 * r.max().max()),
+        ("worst single-day log ret %",   100 * np.expm1(r.min().min())),
+        ("best single-day log ret %",    100 * np.expm1(r.max().max())),
         ("|log ret| > 5% events",        n_ext),
     ]
     return pd.DataFrame(rows, columns=["metric", "value"]).set_index("metric")
@@ -70,10 +67,10 @@ def oslo_per_instrument(prices):
             "ann_ret_%":      round(100 * (np.exp(252 * s.mean()) - 1), 2),
             "ann_vol_%":      round(100 * np.sqrt(252) * s.std(), 2),
             "skew":           round(float(s.skew()), 2),
-            "kurt":           round(float(s.kurtosis()), 2),
-            "worst_%":        round(100 * s.min(), 2),
-            "best_%":         round(100 * s.max(), 2),
-            "n_|r|>5%":       int((s.abs() > 0.05).sum()),
+            "excess_kurtosis":           round(float(s.kurtosis()), 2),
+            "worst_%":        round(100 * np.expm1(s.min()), 2),
+            "best_%":         round(100 * np.expm1(s.max()), 2),
+            "n_|log r|>5%":       int((s.abs() > 0.05).sum()),
             "n_zero":         int((s == 0.0).sum()),      # stale-price hint
             "acf_lag1":       round(float(s.autocorr(1)), 3),
         })
@@ -126,7 +123,7 @@ def render_table(df, path, title):
     t = ax.table(cellText=fmt.values, rowLabels=df.index,
                  colLabels=df.columns.tolist(), loc="center", cellLoc="center")
     t.auto_set_font_size(False); t.set_fontsize(9); t.scale(1, 1.55)
-    fig.savefig(path, format="png", bbox_inches="tight"); plt.show()
+    fig.savefig(path, format="png", bbox_inches="tight"); plt.show(); plt.close(fig)
 
 
 def oslo_normalized_prices(prices, path):
@@ -138,7 +135,7 @@ def oslo_normalized_prices(prices, path):
     ax.set_ylabel("cumulative price (base 100)")
     ax.set_title("Oslo equities: cumulative performance")
     ax.legend(ncol=5, fontsize=8, frameon=False); ax.grid(alpha=0.25)
-    fig.savefig(path, format="png", bbox_inches="tight");  plt.show()
+    fig.savefig(path, format="png", bbox_inches="tight");  plt.show(); plt.close(fig)
 
 
 def oslo_returns(prices, path):
@@ -149,7 +146,7 @@ def oslo_returns(prices, path):
     ax.set_ylabel("daily log return")
     ax.set_title("Oslo equities: daily log returns")
     ax.legend(ncol=5, fontsize=8, frameon=False); ax.grid(alpha=0.2)
-    fig.savefig(path, format="png", bbox_inches="tight");  plt.show()
+    fig.savefig(path, format="png", bbox_inches="tight");  plt.show(); plt.close(fig)
 
 
 def oslo_rolling_vol(prices, path, windows=(5, 20)):
@@ -163,7 +160,7 @@ def oslo_rolling_vol(prices, path, windows=(5, 20)):
         ax.set_title(f"{w}-session realized volatility (non-annualized)")
         ax.legend(ncol=5, fontsize=8, frameon=False); ax.grid(alpha=0.25)
     fig.tight_layout()
-    fig.savefig(path, format="png", bbox_inches="tight"); plt.show()
+    fig.savefig(path, format="png", bbox_inches="tight"); plt.show(); plt.close(fig)
 
 
 def oslo_correlation(prices, path):
@@ -178,7 +175,7 @@ def oslo_correlation(prices, path):
                     color="white" if abs(corr.values[i,j]) > 0.6 else "black", fontsize=9)
     ax.set_title("Oslo: daily log-return correlation")
     fig.colorbar(im, ax=ax, label="Pearson r", shrink=0.85)
-    fig.savefig(path, format="png", bbox_inches="tight"); plt.show()
+    fig.savefig(path, format="png", bbox_inches="tight"); plt.show(); plt.close(fig)
 
 
 # --- main ------------------------------------------------------------------
@@ -192,14 +189,14 @@ if __name__ == "__main__":
 
     print(s, "\n"); print(p, "\n"); print(d)
 
-    render_table(s, FIG / "s2_oslo_summary.png",        "Oslo panel — summary")
-    render_table(p, FIG / "s2_oslo_per_instrument.png", "Oslo panel — per instrument")
-    render_table(d, FIG / "s2_oslo_dependence.png",     "Oslo panel — temporal dependence")
+    render_table(s, project_root / "s2_oslo_summary.png",        "Oslo panel — summary")
+    render_table(p, project_root / "s2_oslo_per_instrument.png", "Oslo panel — per instrument")
+    render_table(d, project_root / "s2_oslo_dependence.png",     "Oslo panel — temporal dependence")
 
-    oslo_normalized_prices(prices, FIG / "s2_oslo_normalized.png")
-    oslo_returns(prices,           FIG / "s2_oslo_returns.png")
-    oslo_rolling_vol(prices,       FIG / "s2_oslo_rolling_vol.png")
-    oslo_correlation(prices,       FIG / "s2_oslo_correlation.png")
+    oslo_normalized_prices(prices, project_root / "s2_oslo_normalized.png")
+    oslo_returns(prices,           project_root / "s2_oslo_returns.png")
+    oslo_rolling_vol(prices,       project_root / "s2_oslo_rolling_vol.png")
+    oslo_correlation(prices,       project_root / "s2_oslo_correlation.png")
 
     # TEL zero-return investigation
     r = log_returns(prices)
