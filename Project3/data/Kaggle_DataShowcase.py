@@ -202,8 +202,18 @@ def benchmark_vs_ew(panel, benchmark, path):
     plt.close(fig)
     return rho
 
+def save_latex(df, path, caption, label):
+    """Write a DataFrame as a standalone LaTeX table."""
+    col_fmt = "l" + "r" * len(df.columns)
+    tex = df.to_latex(
+        caption=caption, label=label,
+        column_format=col_fmt,
+        escape=False, float_format="%.2f", na_rep="—",
+    )
+    Path(path).write_text(tex)
 
 if __name__ == "__main__":
+    
     panel = Kaggle_Data_download.load_kaggle_panel_with_benchmark("SPY")
 
     s = kaggle_summary(panel)
@@ -220,3 +230,9 @@ if __name__ == "__main__":
     rho = benchmark_vs_ew(panel, "SPY",
                           FIG / "s3_kaggle_benchmark.png")
     print(f"\nSPY vs cross_sect_mean_log_retrun-weight monthly correlation: {rho:.3f}")
+
+    save_latex(s, FIG / "s3_kaggle_summary.tex",
+           "Kaggle S\\&P 500 + SPY panel summary.", "tab:kaggle-summary")
+    save_latex(outliers, FIG / "s3_kaggle_outliers.tex",
+            "Ten instruments with largest single-day log return magnitude.",
+            "tab:kaggle-outliers")

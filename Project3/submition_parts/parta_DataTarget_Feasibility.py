@@ -5,6 +5,7 @@ import sys
 project_root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(project_root))
 from data import Kaggle_Data_download
+from data import oslo_Dataprices_download
 from parta_DataModel import Vol_transition_dataset
 
 
@@ -86,3 +87,13 @@ if __name__ == "__main__":
         horizon=5,
     )
     feasibility_report(model_data, q_pct=0.80)
+
+    adj_close_data_Oslo = oslo_Dataprices_download.load_oslo_prices()
+    adj_close_data_Oslo["OSEBX_EW"] = adj_close_data_Oslo.mean(axis=1)
+
+    steps_oslo, model_data_oslo = Vol_transition_dataset(
+        adj_close=adj_close_data_Oslo,
+        benchmark="OSEBX_EW",
+        horizon=5,
+    )
+    feasibility_report(model_data_oslo, q_pct=0.80)

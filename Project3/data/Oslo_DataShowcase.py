@@ -179,6 +179,15 @@ def oslo_correlation(prices, path):
 
 
 # --- main ------------------------------------------------------------------
+def save_latex(df, path, caption, label):
+    """Write a DataFrame as a standalone LaTeX table."""
+    col_fmt = "l" + "r" * len(df.columns)
+    tex = df.to_latex(
+        caption=caption, label=label,
+        column_format=col_fmt,
+        escape=False, float_format="%.2f", na_rep="—",
+    )
+    Path(path).write_text(tex)
 
 if __name__ == "__main__":
     prices = load_oslo_prices("oslo-stocks-2023-2025.xlsx")
@@ -210,3 +219,10 @@ if __name__ == "__main__":
     c = r.corr().values
     off = c[np.triu_indices_from(c, k=1)]
     print(f"\nCorrelation: min={off.min():.3f} median={np.median(off):.3f} max={off.max():.3f}")
+
+    FIG = project_root / "figures"; FIG.mkdir(exist_ok=True)
+
+    save_latex(s, FIG / "s2_oslo_summary.tex",
+            "Oslo panel summary.", "tab:oslo-summary")
+    save_latex(p, FIG / "s2_oslo_per_instrument.tex",
+            "Oslo per-instrument diagnostics.", "tab:oslo-per-inst")
